@@ -4,7 +4,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import com.impala.campala.model.CampsiteModel
 import com.impala.campala.testutil.clearFirestore
-import com.impala.campala.testutil.clickContentDescription
 import com.impala.campala.testutil.clickText
 import com.impala.campala.testutil.createOtherOwner
 import com.impala.campala.testutil.launchApp
@@ -50,8 +49,8 @@ class BanCampsitesOwnersFlowTest {
     fun seed(): Unit = runBlocking {
         clearFirestore()
         uid = signInAsAdmin()
-        ds9OwnerId = createOtherOwner("Benjamin Sisko")
-        chbOwnerId = createOtherOwner("Chiron")
+        ds9OwnerId = createOtherOwner()
+        chbOwnerId = createOtherOwner()
         campsite1.ownerId = ds9OwnerId
         campsite2.ownerId = chbOwnerId
         seedCampsite(campsite1)
@@ -66,13 +65,11 @@ class BanCampsitesOwnersFlowTest {
         compose.clickText("Deep Space 9")
         compose.clickText("Delete Campsite")
         compose.clickText("Delete")
-        compose.clickContentDescription("Back Icon")
         compose.onNodeWithText("Deep Space 9").assertDoesNotExist()
 
         compose.clickText("Camp Half-Blood")
         compose.clickText("Ban Campsite Owner")
         compose.clickText("Ban")
-        compose.clickContentDescription("Back Icon")
         compose.onNodeWithText("Camp Half-Blood").assertDoesNotExist()
     }
 }
