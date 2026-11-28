@@ -1,7 +1,6 @@
 package com.impala.campala.ui
 
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import com.impala.campala.model.CampsiteModel
 import com.impala.campala.testutil.clearFirestore
 import com.impala.campala.testutil.clickText
@@ -9,6 +8,7 @@ import com.impala.campala.testutil.createOtherOwner
 import com.impala.campala.testutil.launchApp
 import com.impala.campala.testutil.seedCampsite
 import com.impala.campala.testutil.signInAsAdmin
+import com.impala.campala.testutil.waitForTextGone
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
@@ -61,15 +61,14 @@ class BanCampsitesOwnersFlowTest {
     fun adminCanDeleteCampsitesBanOwnersTest() {
         compose.launchApp()
 
-        compose.clickText("Campsites")
         compose.clickText("Deep Space 9")
         compose.clickText("Delete Campsite")
         compose.clickText("Delete")
-        compose.onNodeWithText("Deep Space 9").assertDoesNotExist()
+        compose.waitForTextGone("Deep Space 9")
 
         compose.clickText("Camp Half-Blood")
         compose.clickText("Ban Campsite Owner")
         compose.clickText("Ban")
-        compose.onNodeWithText("Camp Half-Blood").assertDoesNotExist()
+        compose.waitForTextGone("Camp Half-Blood")
     }
 }

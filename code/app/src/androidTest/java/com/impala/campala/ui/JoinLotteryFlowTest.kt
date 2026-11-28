@@ -1,7 +1,6 @@
 package com.impala.campala.ui
 
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.impala.campala.model.CampsiteModel
 import com.impala.campala.model.LotteryRepository
@@ -13,6 +12,8 @@ import com.impala.campala.testutil.openLottery
 import com.impala.campala.testutil.seedCampsite
 import com.impala.campala.testutil.seedLottery
 import com.impala.campala.testutil.signInAsNewEntrant
+import com.impala.campala.testutil.waitForDatabase
+import com.impala.campala.testutil.waitForText
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -55,13 +56,13 @@ class JoinLotteryFlowTest {
     fun entrantCanJoinLotteryTest() {
         compose.launchApp()
 
-        compose.clickText("Search")
         compose.clickText("Sietch Tabr")
         compose.clickText("Join Lottery")
+        compose.waitForDatabase { LotteryRepository.getLotteriesByEntrantId(uid).isNotEmpty() }
         compose.clickContentDescription("Back Icon")
 
         compose.clickText("Lotteries")
-        compose.onNodeWithText("Sietch Tabr").assertExists()
+        compose.waitForText("Sietch Tabr")
 
         val saved = runBlocking { LotteryRepository.getLotteriesByEntrantId(uid) }
         assertEquals(1, saved.size)
