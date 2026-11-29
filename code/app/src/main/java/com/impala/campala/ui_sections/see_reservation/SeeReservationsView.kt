@@ -77,8 +77,10 @@ class SeeReservationsView(val controller: SeeReservationsController) : ViewObser
     private var newReservations by mutableStateOf<List<ReservationModel>>(emptyList())
     private var cancelledReservations by mutableStateOf<List<ReservationModel>>(emptyList())
     private var viewMode by mutableStateOf(UserViewMode.ENTRANT)
+    private var isSaving by mutableStateOf(false)
 
     override fun update(model: SeeReservationsModel) {
+        this.isSaving = model.isSaving
         this.campsites = model.campsites
         this.entrants = model.entrants
         this.oldReservations = model.oldReservations
@@ -212,6 +214,8 @@ class SeeReservationsView(val controller: SeeReservationsController) : ViewObser
                     Button(modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = tertiaryContainerDark, contentColor = tertiaryDark),
+                        // fix double taps
+                        enabled = !isSaving,
                         onClick = {
                             reservationBeingCancelled = res
                         }) {
@@ -247,7 +251,7 @@ class SeeReservationsView(val controller: SeeReservationsController) : ViewObser
 
                     // If the res has already been rated, we don't need the rate button
                     if (!res.hasRating) {
-                        Button(onClick = { onRate(res) }) {
+                        Button(onClick = { onRate(res) }, enabled = !isSaving) {
                             Icon(Icons.Default.Star, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("Rate")
@@ -361,6 +365,7 @@ class SeeReservationsView(val controller: SeeReservationsController) : ViewObser
                 ) {
                     Button(modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary, contentColor = MaterialTheme.colorScheme.onTertiary),
+                        enabled = !isSaving,
                         onClick = onReject) {
                         Text("Reject")
                     }

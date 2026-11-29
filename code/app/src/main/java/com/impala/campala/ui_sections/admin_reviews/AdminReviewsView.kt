@@ -43,10 +43,13 @@ class AdminReviewsView(val controller: AdminReviewsController) : ViewObserver<Ad
     var campsiteNames by mutableStateOf<Map<String, String>>(emptyMap())
 
     private var pendingDelete by mutableStateOf<ReviewModel?>(null)
+    // fix double taps
+    private var isSaving by mutableStateOf(false)
 
     override fun update(model: AdminReviewsModel) {
         reviews = model.reviews
         campsiteNames = model.campsiteNames
+        isSaving = model.isSaving
     }
 
     @Composable
@@ -104,7 +107,7 @@ class AdminReviewsView(val controller: AdminReviewsController) : ViewObserver<Ad
                     Text(review.reviewText, style = MaterialTheme.typography.bodyLarge)
                 }
             }
-            IconButton(onClick = { pendingDelete = review }) {
+            IconButton(onClick = { pendingDelete = review }, enabled = !isSaving) {
                 Icon(
                     Icons.Default.Delete,
                     contentDescription = "Delete review",
