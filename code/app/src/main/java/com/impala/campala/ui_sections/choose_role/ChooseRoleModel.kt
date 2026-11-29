@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
  * @property isSaving true while the profile is being created, so the buttons can't be pressed twice
  * @property chosenRole The role chosen by the user
  * @property canUseAsCampsiteOwner false once the user's campsite owner profile is banned, which hides the campsite owner button
+ * @property canUseAsAdmin true only if the user has been made an admin in the Firebase console, otherwise the admin button is hidden
  */
 class ChooseRoleModel(
     val scope: CoroutineScope
@@ -36,6 +37,9 @@ class ChooseRoleModel(
     var canUseAsCampsiteOwner = false
         private set
 
+    var canUseAsAdmin = false
+        private set
+
     /**
      * Called whenever the screen is shown, checks which roles the user can pick
      * A banned campsite owner shouldn't be able to go back into that view
@@ -45,6 +49,7 @@ class ChooseRoleModel(
     fun loadAvailableRoles(user: User) {
         canUseAsEntrant = !user.getHasCreatedEntrantProfile() || user.getHasActiveEntrantProfile()
         canUseAsCampsiteOwner = !user.getHasCreatedCampsiteOwnerProfile() || user.getHasActiveCampsiteOwnerProfile()
+        canUseAsAdmin = user.getIsAdmin()
         notifyObservers(this)
     }
 
@@ -58,6 +63,7 @@ class ChooseRoleModel(
         // dleeted ones should not be allowed to use entrant mode
         if (role == UserViewMode.ENTRANT && !canUseAsEntrant) { return }
         if (role == UserViewMode.CAMPSITE_OWNER && !canUseAsCampsiteOwner) return
+        if (role == UserViewMode.ADMIN && !canUseAsAdmin) return
 
         // First we set isSaving so that double presses can't happen
         isSaving = true

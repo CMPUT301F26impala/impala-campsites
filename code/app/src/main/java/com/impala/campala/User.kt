@@ -29,7 +29,7 @@ object User {
 
     private val auth = FirebaseAuth.getInstance()
     private var uid : String = "" // TODO: See if we can pass this directly instead of having it be an argument for each blithering function
-    private var isAdmin = true      // TODO: On first sign-in, these are all true, but once first role is picked, then some may become false depending on which role is selected. Otherwise, these booleans should be figured out during initialization, once the UID is nabbed.
+    private var isAdmin = false // admins can only be set from the backend
     private var isOwner = true
     private var isEntrant = true
     private var userName : String? = null
@@ -110,6 +110,8 @@ object User {
 
         uid = intermediateUID
 
+        setIsAdmin(checkServerForAdmin(intermediateUID))
+
         return this
     }
 
@@ -118,6 +120,22 @@ object User {
         val foundUser = Firebase.firestore.collection("users").document(uid).get().await()
 
         return foundUser.exists()
+    }
+
+    /**
+     * Firestore has a collection called admins that is basically a list of empty documents, but if the NAME of the document matches your ID you are an admin
+     * This checks for that
+     *
+     * @param uid The ID of the user to check
+     * @return true if /admins/{uid} exists, false otherwise (including if the check fails)
+     */
+    private suspend fun checkServerForAdmin(uid: String) : Boolean {
+        return try {
+            Firebase.firestore.collection("admins").document(uid).get().await().exists()
+        }
+        catch (e: Exception) {
+            false
+        }
     }
 
     /**
@@ -133,7 +151,6 @@ object User {
                 Log.e(TAG, message)}
         }
 
-        setIsAdmin(document.getBoolean("isAdmin") == true)
         setIsOwner(document.getBoolean("isOwner") == true)
         setIsEntrant(document.getBoolean("isEntrant") == true)
         setuserName(document.getString("userName"))
@@ -152,7 +169,6 @@ object User {
      */
     public fun updateUserProfile(uid: String) {
         val userData = mutableMapOf(
-            "isAdmin" to isAdmin,
             "isOwner" to isOwner,
             "isEntrant" to isEntrant,
             "userName" to userName,
