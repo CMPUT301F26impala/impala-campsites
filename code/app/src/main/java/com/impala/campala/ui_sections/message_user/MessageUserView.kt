@@ -86,13 +86,14 @@ class MessageUserView(val controller: MessageUserController) : ViewObserver<Mess
         var tod = "AM"
         var hourInInt = time[0].toChar().digitToInt()*10 + time[1].toChar().digitToInt()
 
-        if ( hourInInt > 12) {
+        // 12:xx is PM, and 00:xx is 12:xx AM
+        if ( hourInInt >= 12) {
             tod = "PM"
-            hourInInt = hourInInt % 12
-            if (hourInInt == 0)
-                hourInInt += 12
-            time = String(charArrayOf((hourInInt / 10).digitToChar(),(hourInInt % 10).digitToChar(),time[2],time[3],time[4]))
         }
+        hourInInt = hourInInt % 12
+        if (hourInInt == 0)
+            hourInInt += 12
+        time = String(charArrayOf((hourInInt / 10).digitToChar(),(hourInInt % 10).digitToChar(),time[2],time[3],time[4]))
 
         return "  " + time + " " + tod + ", " + day + "/" + month + "/" + year + "  "
     }

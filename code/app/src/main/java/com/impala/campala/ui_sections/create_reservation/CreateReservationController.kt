@@ -65,7 +65,7 @@ class CreateReservationController(val model: CreateReservationModel) {
         // is created. but because of our constraints, that would have latency, so we'll call this "optimistic update"
         val notif = NotificationModel(
             title = "Campsite reserved",
-            body = "${model.selectedCampsite!!.name} reserved from ${model.dateRangeStart} to ${model.dateRangeEnd}",
+            body = "${model.selectedCampsite!!.name} reserved from ${model.selectedStartDate} to ${model.selectedEndDate}",
             User.getUID(),
             mutableListOf(User.getUID()),
             true
@@ -81,9 +81,13 @@ class CreateReservationController(val model: CreateReservationModel) {
      */
     fun onDeclinePress(navController: NavController, context: Context) {
         model.declineReservation()
+        // Declining doesn't need a campsite picked (a lottery with several campsites has none picked yet),
+        // so this falls back to naming all of the lottery's campsites
+        val campsiteNames = model.selectedCampsite?.name
+            ?: model.availableCampsites.joinToString(", ") { it.name }.ifBlank { "Reservation" }
         val notif = NotificationModel(
             title = "Campsite cancelled",
-            body = "${model.selectedCampsite!!.name} cancelled",
+            body = "$campsiteNames cancelled",
             User.getUID(),
             mutableListOf(User.getUID()),
             true
