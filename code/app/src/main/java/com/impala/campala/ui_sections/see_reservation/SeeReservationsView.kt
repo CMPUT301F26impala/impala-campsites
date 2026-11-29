@@ -172,6 +172,16 @@ class SeeReservationsView(val controller: SeeReservationsController) : ViewObser
 
     @Composable
     private fun CurrentRes(navController: NavController) {
+        // This is so that the modal knows WHICH reservation is being cancelled
+        var reservationBeingCancelled by remember { mutableStateOf<ReservationModel?>(null) }
+
+        reservationBeingCancelled?.let { res ->
+            DrawCancelModal(res,
+                onClose = { reservationBeingCancelled = null },
+                onConfirm = { controller.cancelReservation(res) }
+            )
+        }
+
         LazyColumn(modifier = Modifier.fillMaxWidth()) {
             items(newReservations) { res ->
                 Spacer(modifier = Modifier.height(12.dp))
@@ -203,7 +213,7 @@ class SeeReservationsView(val controller: SeeReservationsController) : ViewObser
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = tertiaryContainerDark, contentColor = tertiaryDark),
                         onClick = {
-                            //cancel reservation
+                            reservationBeingCancelled = res
                         }) {
                         Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
@@ -394,6 +404,34 @@ class SeeReservationsView(val controller: SeeReservationsController) : ViewObser
                     onClose()
                 }) {
                     Text("Reject")
+                }
+            }
+        )
+    }
+
+    // The modal for an entrant to cancel one of their own upcoming reservations
+    // @param res the upcoming reservation being cancelled
+    // @param onClose called when the modal is closed, whether by Keep, Cancel Reservation, or tapping outside it
+    // @param onConfirm called when the cancellation has been confirmed
+    @Composable
+    private fun DrawCancelModal(res: ReservationModel, onClose: () -> Unit, onConfirm: () -> Unit) {
+        AlertDialog(
+            onDismissRequest = onClose,
+            title = { Text("Cancel reservation?") },
+            text = {
+                Text("Your reservation at ${campsites.find { it.id == res.campsiteId }?.name ?: "this campsite"} from ${formatDate(res.startDate)} to ${formatDate(res.endDate)} will be cancelled. This can't be undone.")
+            },
+            dismissButton = {
+                TextButton(onClick = onClose) {
+                    Text("Keep")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onConfirm()
+                    onClose()
+                }) {
+                    Text("Cancel Reservation")
                 }
             }
         )
