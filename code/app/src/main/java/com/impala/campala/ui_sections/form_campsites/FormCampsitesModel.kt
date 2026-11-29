@@ -57,6 +57,9 @@ class FormCampsitesModel(
     // if campsite was saved successfully
     var wasCampsiteSavedSuccessfully = false
 
+    var isSaving = false
+        private set
+
     /**
      * Updates title of the campsite
      *
@@ -185,6 +188,9 @@ class FormCampsitesModel(
      * Adds the campsite Id to the User's campsite owner profile, then notifies the view
      */
     fun saveCampsite() {
+        // fix double taps
+        if (isSaving) return
+
         // convert maximum occupancy to integer (its a string right now in the input box)
         // default value needed
         // check for number pad on android
@@ -220,6 +226,9 @@ class FormCampsitesModel(
             )
         }
 
+        isSaving = true
+        notifyObservers(this)
+
         //save to firebase
         scope.launch {
             val imageUri = unsavedImage
@@ -243,6 +252,7 @@ class FormCampsitesModel(
                 }
             }
             wasCampsiteSavedSuccessfully = true
+            isSaving = false
             notifyObservers(this@FormCampsitesModel)
         }
     }

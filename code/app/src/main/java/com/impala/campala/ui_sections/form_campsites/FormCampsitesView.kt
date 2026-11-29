@@ -73,6 +73,7 @@ class FormCampsitesView(
     private var existingImageBytes by mutableStateOf<ByteArray?>(null)
     private var hasPendingImage by mutableStateOf(false)
     private var wasCampsiteSavedSuccessfully by mutableStateOf(false)
+    private var isSaving by mutableStateOf(false)
     private var mapLatitude by mutableStateOf<Double?>(null)
     private var mapLongitude by mutableStateOf<Double?>(null)
     private var isMapPickerOpen by mutableStateOf(false)
@@ -92,6 +93,7 @@ class FormCampsitesView(
         existingImageBytes = model.existingImageBytes
         hasPendingImage = model.unsavedImage != null
         wasCampsiteSavedSuccessfully = model.wasCampsiteSavedSuccessfully
+        isSaving = model.isSaving
         mapLatitude = model.mapLatitude
         mapLongitude = model.mapLongitude
     }
@@ -323,7 +325,9 @@ class FormCampsitesView(
                 Spacer(modifier = Modifier.width(24.dp))
 
                 Button(
-                    onClick = { controller.onSaveClick() }
+                    onClick = { controller.onSaveClick() },
+                    // fix double taps
+                    enabled = !isSaving
                 ) {
                     if (isEditing) {
                         Text("Save")
