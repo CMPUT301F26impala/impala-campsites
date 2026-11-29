@@ -34,6 +34,10 @@ class AdminMessagesModel(
     var messages: List<AdminMessage> = emptyList()
     var campsiteNames: Map<String, String> = emptyMap()
 
+    // fix double taps
+    var isSaving = false
+        private set
+
     /**
      * Loads every thread, turns it into one list of messages sorted by date (unwraps the threads), and looks up each thread's campsite name
      */
@@ -54,6 +58,7 @@ class AdminMessagesModel(
                 names[thread.reservationId] = campsite.name
             }
             campsiteNames = names
+            isSaving = false
             notifyObservers(this@AdminMessagesModel)
         }
     }
@@ -64,6 +69,10 @@ class AdminMessagesModel(
      * @param adminMessage the AdminMessage wrapper object to be deleted
      */
     fun deleteMessage(adminMessage: AdminMessage) {
+        if (isSaving) return
+        isSaving = true
+        notifyObservers(this)
+
         scope.launch {
             MessagesRepository.deleteMessage(adminMessage.thread, adminMessage.message)
             initialize()

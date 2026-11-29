@@ -119,6 +119,8 @@ suspend fun signInAsNewOwner(): String {
 suspend fun signInAsAdmin(): String {
     val uid = signInAsNewUser()
     writeUserDoc(uid, UserViewMode.ADMIN)
+    Firebase.firestore.collection("admins").document(uid)
+        .set(mapOf("isAdmin" to true)).await()
     return uid
 }
 

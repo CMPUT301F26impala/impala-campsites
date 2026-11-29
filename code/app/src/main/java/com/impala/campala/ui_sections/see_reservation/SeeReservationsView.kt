@@ -77,8 +77,10 @@ class SeeReservationsView(val controller: SeeReservationsController) : ViewObser
     private var newReservations by mutableStateOf<List<ReservationModel>>(emptyList())
     private var cancelledReservations by mutableStateOf<List<ReservationModel>>(emptyList())
     private var viewMode by mutableStateOf(UserViewMode.ENTRANT)
+    private var isSaving by mutableStateOf(false)
 
     override fun update(model: SeeReservationsModel) {
+        this.isSaving = model.isSaving
         this.campsites = model.campsites
         this.entrants = model.entrants
         this.oldReservations = model.oldReservations
@@ -172,6 +174,16 @@ class SeeReservationsView(val controller: SeeReservationsController) : ViewObser
 
     @Composable
     private fun CurrentRes(navController: NavController) {
+        // This is so that the modal knows WHICH reservation is being cancelled
+        var reservationBeingCancelled by remember { mutableStateOf<ReservationModel?>(null) }
+
+        reservationBeingCancelled?.let { res ->
+            DrawCancelModal(res,
+                onClose = { reservationBeingCancelled = null },
+                onConfirm = { controller.cancelReservation(res) }
+            )
+        }
+
         LazyColumn(modifier = Modifier.fillMaxWidth()) {
             items(newReservations) { res ->
                 Spacer(modifier = Modifier.height(12.dp))
@@ -202,8 +214,10 @@ class SeeReservationsView(val controller: SeeReservationsController) : ViewObser
                     Button(modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = tertiaryContainerDark, contentColor = tertiaryDark),
+                        // fix double taps
+                        enabled = !isSaving,
                         onClick = {
-                            //cancel reservation
+                            reservationBeingCancelled = res
                         }) {
                         Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
@@ -237,7 +251,7 @@ class SeeReservationsView(val controller: SeeReservationsController) : ViewObser
 
                     // If the res has already been rated, we don't need the rate button
                     if (!res.hasRating) {
-                        Button(onClick = { onRate(res) }) {
+                        Button(onClick = { onRate(res) }, enabled = !isSaving) {
                             Icon(Icons.Default.Star, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("Rate")
@@ -351,6 +365,7 @@ class SeeReservationsView(val controller: SeeReservationsController) : ViewObser
                 ) {
                     Button(modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary, contentColor = MaterialTheme.colorScheme.onTertiary),
+                        enabled = !isSaving,
                         onClick = onReject) {
                         Text("Reject")
                     }
@@ -394,6 +409,34 @@ class SeeReservationsView(val controller: SeeReservationsController) : ViewObser
                     onClose()
                 }) {
                     Text("Reject")
+                }
+            }
+        )
+    }
+
+    // The modal for an entrant to cancel one of their own upcoming reservations
+    // @param res the upcoming reservation being cancelled
+    // @param onClose called when the modal is closed, whether by Keep, Cancel Reservation, or tapping outside it
+    // @param onConfirm called when the cancellation has been confirmed
+    @Composable
+    private fun DrawCancelModal(res: ReservationModel, onClose: () -> Unit, onConfirm: () -> Unit) {
+        AlertDialog(
+            onDismissRequest = onClose,
+            title = { Text("Cancel reservation?") },
+            text = {
+                Text("Your reservation at ${campsites.find { it.id == res.campsiteId }?.name ?: "this campsite"} from ${formatDate(res.startDate)} to ${formatDate(res.endDate)} will be cancelled. This can't be undone.")
+            },
+            dismissButton = {
+                TextButton(onClick = onClose) {
+                    Text("Keep")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onConfirm()
+                    onClose()
+                }) {
+                    Text("Cancel Reservation")
                 }
             }
         )

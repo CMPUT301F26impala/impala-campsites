@@ -39,10 +39,13 @@ class AdminMessagesView(val controller: AdminMessagesController) : ViewObserver<
     var campsiteNames by mutableStateOf<Map<String, String>>(emptyMap())
 
     private var pendingDelete by mutableStateOf<AdminMessage?>(null)
+    // fix double taps
+    private var isSaving by mutableStateOf(false)
 
     override fun update(model: AdminMessagesModel) {
         messages = model.messages
         campsiteNames = model.campsiteNames
+        isSaving = model.isSaving
     }
 
     @Composable
@@ -102,7 +105,7 @@ class AdminMessagesView(val controller: AdminMessagesController) : ViewObserver<
                 CardDetail(Icons.Default.DateRange, "%s %02d:%02d".format(date.date, date.hour, date.minute))
                 Text(message.body, style = MaterialTheme.typography.bodyLarge)
             }
-            IconButton(onClick = { pendingDelete = adminMessage }) {
+            IconButton(onClick = { pendingDelete = adminMessage }, enabled = !isSaving) {
                 Icon(
                     Icons.Default.Delete,
                     contentDescription = "Delete message",

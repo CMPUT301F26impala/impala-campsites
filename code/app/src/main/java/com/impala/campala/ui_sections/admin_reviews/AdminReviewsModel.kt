@@ -21,6 +21,10 @@ class AdminReviewsModel(
     var reviews: List<ReviewModel> = emptyList()
     var campsiteNames: Map<String, String> = emptyMap()
 
+    // fix double taps
+    var isSaving = false
+        private set
+
     /**
      * Loads all reviews and the names of the campsites they belong to
      */
@@ -28,6 +32,7 @@ class AdminReviewsModel(
         scope.launch {
             reviews = ReviewRepository.getAllReviews()
             campsiteNames = CampsiteRepository.getFilteredCampsites().associate { it.id to it.name }
+            isSaving = false
             notifyObservers(this@AdminReviewsModel)
         }
     }
@@ -38,6 +43,10 @@ class AdminReviewsModel(
      * @param review the review being deleted
      */
     fun deleteReview(review: ReviewModel) {
+        if (isSaving) return
+        isSaving = true
+        notifyObservers(this)
+
         scope.launch {
             ReviewRepository.deleteReview(review)
             // Only adjust the rating if the campsite still exists, otherwise the update would fail

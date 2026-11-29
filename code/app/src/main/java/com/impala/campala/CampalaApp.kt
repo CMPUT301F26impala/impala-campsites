@@ -109,10 +109,12 @@ fun SignedInApp(deepLinkCampsiteId: String? = null, onDeepLinkHandled: () -> Uni
     // This is true either if it's first-app-open or if the User requested to change view modes / roles
     // If they have never had an entrant or campsite owner profile, they're new and should start on the choose role screen, also check if profile is deactivated
     // A banned campsite owner also has to pick a different role
+    // So does someone whose saved role is admin but who isn't (or is no longer) listed in /admins
     var needsRoleChoice by remember { mutableStateOf(
         (!User.getHasCreatedEntrantProfile() && !User.getHasCreatedCampsiteOwnerProfile())
             || (currentRole == UserViewMode.ENTRANT && !User.getHasActiveEntrantProfile())
             || (currentRole == UserViewMode.CAMPSITE_OWNER && !User.getHasActiveCampsiteOwnerProfile())
+            || (currentRole == UserViewMode.ADMIN && !User.getIsAdmin())
             || currentRole == null
     ) }
 

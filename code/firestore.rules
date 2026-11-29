@@ -7,6 +7,8 @@ rules_version = '2';
 // It generated the below rules, as well as generated the firestore.indexes.json file, and it added one more piece of instrumentation to build.gradle.kts to NOT use these rules on the local emulator
 // Later, Claude Opus 5.5 was prompted with "Can you fix the firebase rules to be fully up to date with what the app has here"
 // and it added the messages and notifications sections, which were missing so the app couldn't use those collections
+// Lastly, on Sun Nov 29 I took a manual read through things, as well as updating it to the new things we've done like messages and notifications
+// That way it's not pure vibe slop but I've actually reviewed it
 // Security rules for Campala.
 //
 // Every user signs in (anonymously) when the app starts, so request.auth.uid is the
@@ -43,26 +45,6 @@ service cloud.firestore {
 
     function campsiteData(campsiteId) {
       return get(/databases/$(database)/documents/campsites/$(campsiteId)).data;
-    }
-
-    function ownsCampsite(campsiteId) {
-      return campsiteData(campsiteId).get('ownerId', '') == request.auth.uid;
-    }
-
-    // Rules can't loop, so this checks up to 8 campsites one by one.
-    // && and || short-circuit, so ids[n] is never read when the list is shorter.
-    // Firestore allows at most 10 document reads per request in rules, and the
-    // lottery update rule can also use one for isAdmin(), so 8 is the most that fits.
-    function ownsAllCampsites(ids) {
-      return ids.size() >= 1 && ids.size() <= 8
-        && ownsCampsite(ids[0])
-        && (ids.size() < 2 || ownsCampsite(ids[1]))
-        && (ids.size() < 3 || ownsCampsite(ids[2]))
-        && (ids.size() < 4 || ownsCampsite(ids[3]))
-        && (ids.size() < 5 || ownsCampsite(ids[4]))
-        && (ids.size() < 6 || ownsCampsite(ids[5]))
-        && (ids.size() < 7 || ownsCampsite(ids[6]))
-        && (ids.size() < 8 || ownsCampsite(ids[7]));
     }
 
     // Fields changed by this update
@@ -230,22 +212,22 @@ service cloud.firestore {
     match /lotteries/{lotteryId} {
       allow read: if signedIn();
 
-      // An owner can make a lottery for their own campsites; it starts out empty
+      // A campsite owner can make a lottery; it starts out empty
+      // The lottery can include campsites from any owner (FormLotteriesModel lists every campsite)
       allow create: if isSelf(request.resource.data.ownerId)
+        && hasOwnerProfile()
         && request.resource.data.id == lotteryId
         && validLottery(request.resource.data)
         && request.resource.data.entrantIds.size() == 0
         && request.resource.data.waitlistIds.size() == 0
-        && request.resource.data.winnerIds.size() == 0
-        && ownsAllCampsites(request.resource.data.campsiteIds);
+        && request.resource.data.winnerIds.size() == 0;
 
       allow update: if validLottery(request.resource.data) && unchanged('id') && (
-        // The owner can edit anything (dates, capacity, drawing winners, removing
-        // entrants) except who owns it, and any campsites must still be theirs
+        // The owner can edit anything (dates, capacity, campsites, drawing winners,
+        // removing entrants) except who owns it
         (
           (isSelf(resource.data.ownerId) || isAdmin())
           && unchanged('ownerId')
-          && (unchanged('campsiteIds') || ownsAllCampsites(request.resource.data.campsiteIds))
         )
         // An admin can remove a deleted campsite from a lottery
         || (isAdmin() && unchanged('ownerId') && onlyRemovesCampsites())

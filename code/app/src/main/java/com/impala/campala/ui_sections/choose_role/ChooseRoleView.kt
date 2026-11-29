@@ -36,12 +36,14 @@ class ChooseRoleView(val controller: ChooseRoleController) : ViewObserver<Choose
     private var chosenRole by mutableStateOf<UserViewMode?>(null)
     private var canUseAsEntrant by mutableStateOf(false)
     private var canUseAsCampsiteOwner by mutableStateOf(false)
+    private var canUseAsAdmin by mutableStateOf(false)
 
     override fun update(model: ChooseRoleModel) {
         this.isSaving = model.isSaving
         this.chosenRole = model.chosenRole
         this.canUseAsEntrant = model.canUseAsEntrant
         this.canUseAsCampsiteOwner = model.canUseAsCampsiteOwner
+        this.canUseAsAdmin = model.canUseAsAdmin
     }
 
     /**
@@ -93,8 +95,10 @@ class ChooseRoleView(val controller: ChooseRoleController) : ViewObserver<Choose
                         Text("Use as a Campsite Owner")
                     }
                 }
-                Button(onClick = { controller.useAsAdmin(user) }, enabled = !isSaving) {
-                    Text("View as Admin")
+                if (canUseAsAdmin) {
+                    Button(onClick = { controller.useAsAdmin(user) }, enabled = !isSaving) {
+                        Text("View as Admin")
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(64.dp))

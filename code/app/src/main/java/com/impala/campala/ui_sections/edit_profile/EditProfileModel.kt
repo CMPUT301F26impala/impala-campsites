@@ -40,6 +40,9 @@ class EditProfileModel(
     var existingImageBytes: ByteArray? = null
     var wasProfileSavedSuccessfully = false
 
+    var isSaving = false
+        private set
+
     /**
      * Fills in the form's fields with the user's current entrant profile
      */
@@ -107,12 +110,18 @@ class EditProfileModel(
      * Also uploads a new image if needed
      */
     fun saveProfile() {
+        // fix double taps
+        if (isSaving) return
+
         // If the profile somehow couldn't be loaded, a new one is made under the user's ID so the edit isn't lost
         val updatedProfile = (profile ?: EntrantProfileModel(userId = User.getUID())).copy(
             name = name.trim(),
             email = email.trim(),
             phoneNumber = phoneNumber.trim()
         )
+
+        isSaving = true
+        notifyObservers(this)
 
         scope.launch {
             val imageUri = unsavedImage
@@ -132,6 +141,7 @@ class EditProfileModel(
             }
 
             wasProfileSavedSuccessfully = true
+            isSaving = false
             notifyObservers(this@EditProfileModel)
         }
     }

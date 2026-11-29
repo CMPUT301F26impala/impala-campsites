@@ -51,6 +51,7 @@ class EditProfileView(val controller: EditProfileController) : ViewObserver<Edit
     private var existingImageBytes by mutableStateOf<ByteArray?>(null)
     private var hasPendingImage by mutableStateOf(false)
     private var wasProfileSavedSuccessfully by mutableStateOf(false)
+    private var isSaving by mutableStateOf(false)
 
     /**
      * Updates the view's composable values with the model's truth
@@ -64,6 +65,7 @@ class EditProfileView(val controller: EditProfileController) : ViewObserver<Edit
         existingImageBytes = model.existingImageBytes
         hasPendingImage = model.unsavedImage != null
         wasProfileSavedSuccessfully = model.wasProfileSavedSuccessfully
+        isSaving = model.isSaving
     }
 
     /**
@@ -194,7 +196,8 @@ class EditProfileView(val controller: EditProfileController) : ViewObserver<Edit
 
                 Spacer(modifier = Modifier.width(24.dp))
 
-                Button(onClick = { controller.onSaveClick() }) {
+                // fix double taps
+                Button(onClick = { controller.onSaveClick() }, enabled = !isSaving) {
                     Text("Save")
                 }
             }

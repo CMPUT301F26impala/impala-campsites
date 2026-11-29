@@ -75,6 +75,10 @@ class CampsiteDetailsModel(
      * @param campsiteId the ID of the selected campsite, used to get the campsite from the repo
      */
     suspend fun loadCampsite(campsiteId: String) {
+        if (campsite?.id != campsiteId) {
+            clearCampsite()
+        }
+
         campsite = CampsiteRepository.getCampsiteById(campsiteId)
         this.name = campsite?.name ?: ""
         this.location = campsite?.location ?: ""
@@ -116,6 +120,29 @@ class CampsiteDetailsModel(
             lotteryExists = true
         }
 
+        notifyObservers(this)
+    }
+
+    /**
+     * Wipes the local data, used before a new fetch
+     */
+    private fun clearCampsite() {
+        campsite = null
+        name = ""
+        location = ""
+        description = ""
+        maxOccupancy = 0
+        tags = mutableListOf()
+        averageRating = null
+        imageBytes = null
+        lottery = null
+        joinStatus = null
+        userIsOwner = false
+        userIsAdmin = false
+        lotteryExists = false
+        reservedDates = emptyList()
+        reviews = emptyList()
+        qrCode = null
         notifyObservers(this)
     }
 

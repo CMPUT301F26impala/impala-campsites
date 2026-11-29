@@ -48,6 +48,10 @@ public class SeeReservationsModel(
     var newReservations: List<ReservationModel> = emptyList()
     var cancelledReservations: List<ReservationModel> = emptyList()
 
+    // fix double taps
+    var isSaving = false
+        private set
+
     /**
      * Clear old data and initialize new data
      */
@@ -91,6 +95,7 @@ public class SeeReservationsModel(
             oldReservations = reservations.filter { it.isPast && !it.hasBeenCancelled }
             newReservations = reservations.filter { !it.isPast && !it.hasBeenCancelled }
             cancelledReservations = reservations.filter { it.hasBeenCancelled }
+            isSaving = false
             notifyObservers(this@SeeReservationsModel)
         }
     }
@@ -101,6 +106,10 @@ public class SeeReservationsModel(
      * @param res the active reservation being rejected
      */
     public fun rejectReservation(res: ReservationModel) {
+        if (isSaving) return
+        isSaving = true
+        notifyObservers(this)
+
         scope.launch {
             ReservationRepository.flagAsCancelled(res.id)
             initialize()
@@ -116,6 +125,10 @@ public class SeeReservationsModel(
      * @param reviewText the written review, can be an empty string but not null
      */
     public fun rateReservation(res: ReservationModel, rating: Double, reviewText: String) {
+        if (isSaving) return
+        isSaving = true
+        notifyObservers(this)
+
         scope.launch {
             ReservationRepository.flagAsRated(res.id)
             CampsiteRepository.addRating(res.campsiteId, rating)

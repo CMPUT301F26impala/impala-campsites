@@ -35,6 +35,16 @@ public class SeeReservationsController(val model: SeeReservationsModel) : Contro
     }
 
     /**
+     * Called when an entrant cancels a reservation
+     * But technically this is identical to owner rejecting
+     *
+     * @param res the upcoming reservation being cancelled
+     */
+    public fun cancelReservation(res: ReservationModel) {
+        model.rejectReservation(res)
+    }
+
+    /**
      * Called when the View Messages or Message button is pressed, opens the messages for that reservation
      *
      * @param navController the navController object used for navigation
