@@ -79,6 +79,7 @@ class FormLotteriesView(
     // if not then go for create lottery version
     private var isEditing by mutableStateOf(false)
     private var wasLotterySavedSuccessfully by mutableStateOf(false)
+    private var isSaving by mutableStateOf(false)
 
     // dropdown data for the campsites
     private var dropdownDataCampsites by mutableStateOf(listOf<CampsiteModel>())
@@ -109,6 +110,7 @@ class FormLotteriesView(
         // if not then go for create lottery versino
         isEditing = (model.lottery != null)
         wasLotterySavedSuccessfully = model.wasLotterySavedSuccessfully
+        isSaving = model.isSaving
 
         // dropdown data for the available campsites
         dropdownDataCampsites = model.campsiteDropdownData
@@ -363,7 +365,8 @@ class FormLotteriesView(
             ) {
                 Button(onClick = { navController.popBackStack() }) { Text("Cancel") }
                 Spacer(modifier = Modifier.width(24.dp))
-                Button(onClick = { controller.onSaveClick() }) {
+                // fix double taps
+                Button(onClick = { controller.onSaveClick() }, enabled = !isSaving) {
                     if (isEditing) {
                         Text("Save")
                     } else {

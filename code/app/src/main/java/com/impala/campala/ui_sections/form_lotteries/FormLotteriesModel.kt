@@ -55,6 +55,9 @@ class FormLotteriesModel(
 
     var wasLotterySavedSuccessfully = false
 
+    var isSaving = false
+        private set
+
     var registrationPeriodStartDate: Timestamp? = lottery?.lotteryStartTime
     var registrationPeriodEndDate: Timestamp? = lottery?.lotteryEndTime
     var bookingPeriodStartDate: Timestamp? = lottery?.registrationStartTime
@@ -263,6 +266,9 @@ class FormLotteriesModel(
      * Saves the lottery to Firebase and notifies the view after it has been saved.
      */
     fun saveLottery() {
+        // fix double taps
+        if (isSaving) return
+
         val participants = if (maximumParticipants == "") 0 else maximumParticipants.toInt()
         val waitlistCapacity = if (waitlistSize == "") 0 else waitlistSize.toInt()
         val winnersCount = if (numberOfWinners == "") 1 else numberOfWinners.toInt()
@@ -304,9 +310,13 @@ class FormLotteriesModel(
                 reservationEndDate = availableDatesEnd!!,
             )
         }
+        isSaving = true
+        notifyObservers(this)
+
         scope.launch {
             LotteryRepository.saveLottery(updatedLottery)
             wasLotterySavedSuccessfully = true
+            isSaving = false
             notifyObservers(this@FormLotteriesModel)
         }
     } // personal reference, end of save function
