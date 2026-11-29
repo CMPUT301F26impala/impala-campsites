@@ -6,6 +6,7 @@
 
 package com.impala.campala.testutil
 
+import android.Manifest
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -24,6 +25,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.test.platform.app.InstrumentationRegistry
 import com.impala.campala.CampalaApp
 import com.impala.campala.ui.theme.AppTheme
 import kotlinx.coroutines.runBlocking
@@ -42,6 +44,12 @@ const val UI_TIMEOUT_MS = 10_000L
 
 /** Renders the whole app, call this after the test data has been seeded */
 fun ComposeContentTestRule.launchApp() {
+    // This bypasses the "Do you allow Campala to send you notifications" popup that would otherwise blocks the screen
+    val instrumentation = InstrumentationRegistry.getInstrumentation()
+    instrumentation.uiAutomation.grantRuntimePermission(
+        instrumentation.targetContext.packageName,
+        Manifest.permission.POST_NOTIFICATIONS
+    )
     setContent { AppTheme { CampalaApp() } }
 }
 
@@ -176,6 +184,19 @@ fun ComposeContentTestRule.assertTextStaysHidden(text: String, substring: Boolea
     }
     if (showedUp) {
         throw AssertionError("Expected \"$text\" not to be on screen, but it showed up")
+    }
+}
+
+/**
+ * Waits until some text is no longer on screen, typically used for watching forss navigation
+ *
+ * @param text Exact text that should go away
+ *
+ * @throws androidx.compose.ui.test.ComposeTimeoutException if it's still on screen after [UI_TIMEOUT_MS]
+ */
+fun ComposeContentTestRule.waitForTextGone(text: String) {
+    waitUntil(UI_TIMEOUT_MS) {
+        onAllNodesWithText(text).fetchSemanticsNodes().isEmpty()
     }
 }
 

@@ -16,7 +16,9 @@ import com.impala.campala.model.ReviewModel
 import com.impala.campala.model.ReviewRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import qrcode.QRCode
 
 /**
@@ -160,7 +162,9 @@ class CampsiteDetailsModel(
         this.scope.launch {
             try {
                 CampsiteRepository.softDeleteCampsite(campsite)
-                onDeleted()
+                // tests were failing until I did this, this basically says "hey I know we're in a coroutineScope, but go back to the main to run this code"
+                // Because onDeleted uses navigation, it's gotta be on the main
+                withContext(Dispatchers.Main) { onDeleted() }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -179,7 +183,8 @@ class CampsiteDetailsModel(
         this.scope.launch {
             try {
                 CampsiteOwnerProfileRepository.banCampsiteOwner(campsite.ownerId)
-                onBanned()
+                // See comment above
+                withContext(Dispatchers.Main) { onBanned() }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

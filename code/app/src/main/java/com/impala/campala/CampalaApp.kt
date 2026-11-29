@@ -19,6 +19,9 @@ import com.impala.campala.ui_sections.admin_images.AdminImagesView
 import com.impala.campala.ui_sections.admin_reviews.AdminReviewsController
 import com.impala.campala.ui_sections.admin_reviews.AdminReviewsModel
 import com.impala.campala.ui_sections.admin_reviews.AdminReviewsView
+import com.impala.campala.ui_sections.admin_messages.AdminMessagesController
+import com.impala.campala.ui_sections.admin_messages.AdminMessagesModel
+import com.impala.campala.ui_sections.admin_messages.AdminMessagesView
 import com.impala.campala.ui_sections.campsite_details.CampsiteDetailsController
 import com.impala.campala.ui_sections.campsite_details.CampsiteDetailsModel
 import com.impala.campala.ui_sections.campsite_details.CampsiteDetailsView
@@ -61,6 +64,12 @@ import com.impala.campala.ui_sections.visited_map.VisitedMapView
 import com.impala.campala.ui_sections.admin_profiles.AdminProfilesModel
 import com.impala.campala.ui_sections.admin_profiles.AdminProfilesController
 import com.impala.campala.ui_sections.admin_profiles.AdminProfilesView
+import com.impala.campala.ui_sections.admin_notifs.AdminNotificationsController
+import com.impala.campala.ui_sections.admin_notifs.AdminNotificationsModel
+import com.impala.campala.ui_sections.admin_notifs.AdminNotificationsView
+import com.impala.campala.ui_sections.message_user.MessageUserController
+import com.impala.campala.ui_sections.message_user.MessageUserModel
+import com.impala.campala.ui_sections.message_user.MessageUserView
 
 /**
  * Composable function that acts as the root of the app
@@ -168,11 +177,8 @@ fun SignedInApp(deepLinkCampsiteId: String? = null, onDeepLinkHandled: () -> Uni
 
     val adminProfilesModel = remember { AdminProfilesModel(coroutineScope) }
     val adminProfilesController = remember { AdminProfilesController(adminProfilesModel) }
-    val adminProfilesView = remember {
-        val newAdminProfilesView = AdminProfilesView(adminProfilesController)
-        adminProfilesModel.addObserver(newAdminProfilesView)
-        newAdminProfilesView
-    }
+    val adminProfilesView = remember { AdminProfilesView(adminProfilesController) }
+    adminProfilesModel.addObserver(adminProfilesView)
 
     val editProfileModel = remember { EditProfileModel(imageCompressor, coroutineScope) }
     val editProfileController = remember { EditProfileController(editProfileModel) }
@@ -198,6 +204,21 @@ fun SignedInApp(deepLinkCampsiteId: String? = null, onDeepLinkHandled: () -> Uni
     val adminReviewsController = remember { AdminReviewsController(adminReviewsModel) }
     val adminReviewsView = remember { AdminReviewsView(adminReviewsController) }
     adminReviewsModel.addObserver(adminReviewsView)
+
+    val adminMessagesModel = remember { AdminMessagesModel(coroutineScope) }
+    val adminMessagesController = remember { AdminMessagesController(adminMessagesModel) }
+    val adminMessagesView = remember { AdminMessagesView(adminMessagesController) }
+    adminMessagesModel.addObserver(adminMessagesView)
+
+    val adminNotificationsModel = remember { AdminNotificationsModel(coroutineScope) }
+    val adminNotificationsController = remember { AdminNotificationsController(adminNotificationsModel) }
+    val adminNotificationsView = remember { AdminNotificationsView(adminNotificationsController) }
+    adminNotificationsModel.addObserver(adminNotificationsView)
+
+    val messageUserModel = remember { MessageUserModel(coroutineScope) }
+    val messageUserController = remember { MessageUserController(messageUserModel) }
+    val messageUserView = remember { MessageUserView(messageUserController) }
+    messageUserModel.addObserver(messageUserView)
 
     // Opening a QR code is an entrant thing, so we have to switch to entrant mode to open its
     LaunchedEffect(deepLinkCampsiteId) {
@@ -229,6 +250,7 @@ fun SignedInApp(deepLinkCampsiteId: String? = null, onDeepLinkHandled: () -> Uni
                 viewProfileScreen = viewProfileView,
                 editProfileScreen = editProfileView,
                 visitedMapScreen = visitedMapView,
+                messageUserScreen = messageUserView,
                 deepLinkCampsiteId = deepLinkCampsiteId,
                 onDeepLinkHandled = onDeepLinkHandled,
                 onSwitchRole = { needsRoleChoice = true })
@@ -242,6 +264,7 @@ fun SignedInApp(deepLinkCampsiteId: String? = null, onDeepLinkHandled: () -> Uni
                 seeReservationsScreen = seeReservationsView,
                 lotteryDetailsView = lotteryDetailsView,
                 ownerNotifsView = ownerNotifsView,
+                messageUserScreen = messageUserView,
                 onSwitchRole = { needsRoleChoice = true })
 
             UserViewMode.ADMIN -> AdminNavigationRoot(
@@ -250,6 +273,8 @@ fun SignedInApp(deepLinkCampsiteId: String? = null, onDeepLinkHandled: () -> Uni
                 adminProfilesScreen = adminProfilesView,
                 adminImagesScreen = adminImagesView,
                 adminReviewsScreen = adminReviewsView,
+                adminMessagesScreen = adminMessagesView,
+                adminNotificationsScreen = adminNotificationsView,
                 onSwitchRole = { needsRoleChoice = true })
 
             null -> {
@@ -263,6 +288,7 @@ fun SignedInApp(deepLinkCampsiteId: String? = null, onDeepLinkHandled: () -> Uni
                     viewProfileScreen = viewProfileView,
                     editProfileScreen = editProfileView,
                     visitedMapScreen = visitedMapView,
+                    messageUserScreen = messageUserView,
                     deepLinkCampsiteId = deepLinkCampsiteId,
                     onDeepLinkHandled = onDeepLinkHandled,
                     onSwitchRole = { needsRoleChoice = true })

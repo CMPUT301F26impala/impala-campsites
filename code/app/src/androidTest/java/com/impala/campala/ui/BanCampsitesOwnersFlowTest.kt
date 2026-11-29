@@ -1,0 +1,74 @@
+package com.impala.campala.ui
+
+import androidx.compose.ui.test.junit4.createComposeRule
+import com.impala.campala.model.CampsiteModel
+import com.impala.campala.testutil.clearFirestore
+import com.impala.campala.testutil.clickText
+import com.impala.campala.testutil.createOtherOwner
+import com.impala.campala.testutil.launchApp
+import com.impala.campala.testutil.seedCampsite
+import com.impala.campala.testutil.signInAsAdmin
+import com.impala.campala.testutil.waitForTextGone
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+/**
+ * UI test for admin banning owners and campsites
+ *
+ * It goes Search tab -> Details Page -> Delete Campsite -> Delete -> Search Tab
+ * then checks that the campsite no longer shows up in the search
+ *
+ * On a different campsite, it then goes Details Page -> Ban Campsite Owner -> Ban -> Search Tab
+ * then checks that the campsite no longer shows up in search
+ *
+ * The data is seeded straight into the Firebase emulator before the app is rendered
+ * Each test signs in as a brand new anonymous user, so tests can't see each other's lotteries/reservations
+ */
+class BanCampsitesOwnersFlowTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private lateinit var uid: String
+    private lateinit var ds9OwnerId: String
+    private lateinit var chbOwnerId: String
+
+    private val campsite1 = CampsiteModel(
+        name = "Deep Space 9",
+        location = "Orbiting Bajor",
+        rules = "Don't let Odo catch you"
+    )
+    private val campsite2 = CampsiteModel(
+        name = "Camp Half-Blood",
+        location = "New York",
+        rules = "Must be a demigod"
+    )
+
+    @Before
+    fun seed(): Unit = runBlocking {
+        clearFirestore()
+        uid = signInAsAdmin()
+        ds9OwnerId = createOtherOwner()
+        chbOwnerId = createOtherOwner()
+        campsite1.ownerId = ds9OwnerId
+        campsite2.ownerId = chbOwnerId
+        seedCampsite(campsite1)
+        seedCampsite(campsite2)
+    }
+
+    @Test
+    fun adminCanDeleteCampsitesBanOwnersTest() {
+        compose.launchApp()
+
+        compose.clickText("Deep Space 9")
+        compose.clickText("Delete Campsite")
+        compose.clickText("Delete")
+        compose.waitForTextGone("Deep Space 9")
+
+        compose.clickText("Camp Half-Blood")
+        compose.clickText("Ban Campsite Owner")
+        compose.clickText("Ban")
+        compose.waitForTextGone("Camp Half-Blood")
+    }
+}
