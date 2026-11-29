@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.impala.campala.User
 
 // TODO: Replace with the real app policies once they're written
 private const val PLACEHOLDER_POLICIES =
@@ -62,6 +63,11 @@ fun AppPoliciesView(navController: NavController) {
                 )
                 Spacer(modifier = Modifier.height(16.dp))
             }
+            Text(
+                text = "Device ID: ${User.getUID().take(8)}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         Row(
