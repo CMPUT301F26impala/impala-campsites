@@ -86,4 +86,6 @@ dependencies {
     implementation(libs.firebase.messaging)
     implementation(libs.kotlinx.datetime)
     implementation("io.github.g0dkar:qrcode-kotlin:4.5.0")
+    implementation(libs.maplibre.compose)
+    runtimeOnly(libs.maplibre.compose.runtime.opengl)
 }
