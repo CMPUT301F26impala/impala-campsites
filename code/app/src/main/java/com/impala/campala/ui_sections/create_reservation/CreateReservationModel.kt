@@ -72,7 +72,6 @@ class CreateReservationModel(
 
     // used internally to update the lottery
     private var lotteryId: String = ""
-    private var lotteryOwnerId: String = ""
 
     /**
      * Get a lottery object based on an ID and load the details into this class
@@ -98,7 +97,6 @@ class CreateReservationModel(
             }
             dateRangeStart = timestampToLocalDate(lottery.reservationStartDate)
             dateRangeEnd = timestampToLocalDate(lottery.reservationEndDate)
-            lotteryOwnerId = lottery.ownerId
 
             // I used Claude Opus 5.5 with the prompt "How can I do promise.all() in Kotlin"
             // I know how to write this kind of parralel async code in Javascript and so I described what I wanted and it helped me with this Kotlin
@@ -198,7 +196,8 @@ class CreateReservationModel(
             ReservationRepository.saveReservation(
                 ReservationModel(
                     campsiteId = campsite.id,
-                    ownerId = lotteryOwnerId,
+                    // A lottery can have campsites from different owners, so this is the campsite's owner, not the lottery's
+                    ownerId = campsite.ownerId,
                     entrantId = User.getUID(),
                     startDate = localDateToTimestamp(start),
                     endDate = localDateToTimestamp(end),
