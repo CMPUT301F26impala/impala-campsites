@@ -7,6 +7,12 @@ import com.impala.campala.User
 import com.impala.campala.model.NotificationModel
 import kotlinx.coroutines.tasks.await
 
+/*
+ * MVC Model for the owner notification screen
+ *
+ * @property notifs: Notifications sent by the current user's owner profile
+ * @property notifsRecStrs: A formatted string of each notifications' receivers' names
+ */
 class OwnerNotifsModel(
 ) : ObservableModel<OwnerNotifsModel>() {
     lateinit var notifs: List<NotificationModel>
@@ -14,6 +20,9 @@ class OwnerNotifsModel(
     // i dont like doing it this way but its the easiest thing for now
     lateinit var notifRecStrs: List<String>
 
+    /*
+     * Called when the screen is first entered, loads the relevant data and renders the page
+     */
     suspend fun load() {
         notifs =
             Firebase.firestore.collection("notifications").whereEqualTo("sender", User.getUID())
