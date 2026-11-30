@@ -88,13 +88,17 @@ class CampsiteDetailsModel(
         this.averageRating = campsite?.averageRating
         this.qrCode = null
 
+        userIsAdmin = User.getCurrentRole() == UserViewMode.ADMIN
+        // Shows the basic campsite details RIGHT AWAY instead of waiting for the rest of the stuff
+        notifyObservers(this)
+
         val imageId = campsite?.imageId ?: ""
         this.imageBytes = if (imageId.isNotEmpty()) ImageRepository.getImageById(imageId)?.data?.toBytes() else null
+        notifyObservers(this)
 
         userIsOwner = User.getCurrentRole() == UserViewMode.CAMPSITE_OWNER &&
                 CampsiteOwnerProfileRepository.getCampsiteOwnerProfileById(User.getUID())?.ownedCampsites?.contains(campsiteId) == true
-
-        userIsAdmin = User.getCurrentRole() == UserViewMode.ADMIN
+        notifyObservers(this)
 
         // Only the owner sees the reserved dates, cancelled and past reservations are left out
         reservedDates = if (userIsOwner) {
@@ -104,9 +108,11 @@ class CampsiteDetailsModel(
         } else {
             emptyList()
         }
+        notifyObservers(this)
 
         // Everyone sees the reviews, owner or entrant
         reviews = ReviewRepository.getReviewsByCampsite(campsiteId)
+        notifyObservers(this)
 
         lottery = LotteryRepository.getLotteryByCampsiteId(campsiteId)
 
