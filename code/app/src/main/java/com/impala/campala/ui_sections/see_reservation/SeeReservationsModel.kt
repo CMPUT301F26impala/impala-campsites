@@ -22,11 +22,6 @@ import kotlinx.coroutines.launch
  *
  * In entrant mode this is the User's own reservations, in campsite owner mode it's the reservations made at the User's campsites
  *
- * @param resDB the ReservationRepository to fetch reservations from
- * @param campsiteDB the CampsiteRepository to fetch each reservation's campsite from
- * @param entrantDB the EntrantProfileRepository, used in campsite owner mode to get the name of whoever made each reservation
- * @param reviewDB the ReviewRepository that reviews are posted to
- * @param User the signed in User
  * @param scope the CoroutineScope that the suspend fetches run in
  *
  * @property viewMode Indicates whether the User viewing the screen is in Entrant or Campsite Owner mode

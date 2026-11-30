@@ -18,6 +18,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/**
+ * A reusable component that displays a list of composable functions in a column
+ *
+ * @param title The title text of the card
+ * @param details The list of composable functions to display
+ */
 @Composable
 fun InfoCard(
     image: Any?,

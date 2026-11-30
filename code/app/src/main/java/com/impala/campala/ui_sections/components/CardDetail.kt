@@ -14,6 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
+/**
+ * A reusable component that displays an icon beside a piece of text
+ *
+ * @param icon An image vector of the icon to display
+ * @param text The accompanying text
+ */
 @Composable
 fun CardDetail(
     icon: ImageVector,

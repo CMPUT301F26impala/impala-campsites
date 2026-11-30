@@ -46,10 +46,6 @@ data class LotteryListItem(
  * Lotteries the entrant lost, declined, or already made a reservation through, are left out, since there's nothing left for them to do there
  * In campsite owner mode this is the list of active lotteries owned by that campsite owner
  *
- * @param lotteryRepo the LotteryRepository to fetch lotteries from
- * @param campsiteRepo the CampsiteRepository, used to get the name/location of each lottery's campsite
- * @param reservationRepo the ReservationRepository, used in entrant mode to hide lotteries the User already reserved through
- * @param User the signed in User, used to find their lotteries
  * @param scope the CoroutineScope that the suspend fetches run in
  *
  * @property lotteries every lottery for this User (minus ones an entrant lost or already reserved through)
