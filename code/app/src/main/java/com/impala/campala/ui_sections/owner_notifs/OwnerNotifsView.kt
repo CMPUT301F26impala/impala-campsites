@@ -28,6 +28,11 @@ import com.impala.campala.ui.theme.AppTheme
 import com.impala.campala.ui_sections.components.CardDetail
 import com.impala.campala.ui_sections.components.InfoCard
 
+/*
+ * MVC View class for displaying all notifications sent the current user's owner profile
+ *
+ * @param controller The corresponding controller for this view
+ */
 class OwnerNotifsView(val controller: OwnerNotifsController) : ViewObserver<OwnerNotifsModel> {
     var notifs by mutableStateOf<List<NotificationModel>>(emptyList())
     var notifRecStrs by mutableStateOf<List<String>>(emptyList())
@@ -36,6 +41,9 @@ class OwnerNotifsView(val controller: OwnerNotifsController) : ViewObserver<Owne
         notifRecStrs = model.notifRecStrs
     }
 
+    /*
+     * Composable function actually drawing thr ui
+     */
     @Composable
     fun Render() {
         LaunchedEffect(Unit) {
@@ -72,6 +80,9 @@ class OwnerNotifsView(val controller: OwnerNotifsController) : ViewObserver<Owne
     }
 }
 
+/*
+ * Preview for the entire screen
+ */
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Preview
 @Composable
