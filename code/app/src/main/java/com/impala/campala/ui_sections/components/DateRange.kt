@@ -20,6 +20,12 @@ fun formatDate(timestamp: Timestamp): String {
     return timestamp.toInstant().atZone(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("MMM d"))
 }
 
+/**
+ * A reusable component that displays a date range
+ *
+ * @param start The timestamp representing the start of the range
+ * @param end The timestamp representing the end of the range
+ */
 @Composable
 fun DateRange(
     start: Timestamp,

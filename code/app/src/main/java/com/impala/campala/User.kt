@@ -18,7 +18,6 @@ import kotlinx.coroutines.tasks.await
  */
 enum class UserViewMode { ENTRANT, CAMPSITE_OWNER, ADMIN }
 
-//TODO: Documentation
 /**
  * REMEMBER TO CALL initialize()!
  * Represents a user of the site, their permissions, their name (if they set one), and their currently selected role (Owner, Admin, Entrant).

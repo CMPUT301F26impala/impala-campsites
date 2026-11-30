@@ -54,9 +54,9 @@ object CampsiteRepository {
      * including no filters to get all campsites
      *
      * @param searchString Can match tags or name, case-insensitive
-     * @param location TODO: change data type
+     * @param location Location of the campsite
      * @param numPeople Filters for campsites with capacity for numPeople
-     * @param authorId TODO: The Campsite Owner ID of the creator, used so that campsite owners can filter to only their own campsites
+     * @param campsiteOwnerId The Campsite Owner ID of the creator, used so that campsite owners can filter to only their own campsites
      *
      * Suspends instead of blocking, so it's safe to call from the main thread
      * as long as it's inside a coroutine (eg: LaunchedEffect or rememberCoroutineScope in Compose)

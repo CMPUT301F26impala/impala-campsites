@@ -15,8 +15,6 @@ import kotlinx.coroutines.launch
 /**
  * The model for the section where the user chooses their role upon entering the app
  *
- * @param entrantProfileRepo The repository to fetch relevant entrant profiles from
- * @param campsiteOwnerProfileRepo The repository to fetch relevant owner profiles from
  * @param scope The coroutine scope the suspend functions run in
  *
  * @property canUseAsEntrant if user is allowed to use the app as an entrant

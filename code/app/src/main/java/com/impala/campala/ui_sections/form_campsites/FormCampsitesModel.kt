@@ -20,10 +20,7 @@ import kotlinx.coroutines.launch
  * Stores information entered into the form, and notifies view about the changes.
  * Saves campsites after creation and editing, as well as loading them to display values to the User.
  *
- * @param repo CampsiteRepository consisting of all campsites
- * @param campsiteOwnerProfileRepo Repository of campsite owner profiles. Used for saving new campsites to a User's profile
  * @param imageCompressor Used to shrink the picked image before it's saved
- * @param User the authorized User editing the form
  * @param scope the CoroutineScope used for Firebase operations
  * @param campsite campsite whose data will be edited, passed as null in creation mode
  *

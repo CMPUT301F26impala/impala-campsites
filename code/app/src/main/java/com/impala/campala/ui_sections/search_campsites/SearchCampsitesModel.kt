@@ -22,10 +22,6 @@ import java.util.Date
  * This tracks all the filter state (the search string and the filter values)
  * And it also has a results List, which is a List of campsites that actaully match those filters
  *
- * @param repo the CampsiteRepository to fetch campsites from
- * @param campsiteOwnerProfileRepo used in campsite owner mode to find which campsites the User owns
- * @param lotteryRepo used by the date filter to find which campsites have a lottery with that date available
- * @param User the signed in User so that, if it's campsite owner mode, it can show only their campsites
  * @param scope the CoroutineScope that the suspend fetches run in
  *
  * @property viewMode the User's role when the campsites were last loaded

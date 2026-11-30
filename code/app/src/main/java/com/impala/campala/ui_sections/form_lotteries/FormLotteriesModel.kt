@@ -20,12 +20,9 @@ import java.time.ZoneOffset
  * Saves lotteries after creation and editing, as well as loading them to display values to the user.
  * Also gets the list of campsites to be displayed in the dropdown.
  *
- * @param repo LotteryRepository consisting of the lotteries
  * @param scope the CoroutineScope used for Firebase operations
  * @param lottery lottery whose data will be edited, passed as null in creation mode
  * @param ownerId the id of the campsite owner creating the lottery
- * @param campsiteRepo Repository used to get the campsites for the dropdown
- * @param campsiteOwnerProfileRepo Repository used to find which campsites the owner owns, so only those are in the dropdown
  *
  * @property campsiteIds Stores a list of campsite IDs corresponding to those currently selected for the lottery
  * @property maximumParticipants Stores the value currently in the field for the maximum number of lottery participants

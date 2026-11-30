@@ -25,10 +25,6 @@ enum class CURRENT_RESERVATION_STAGE {
  * Model for the Create Reservation screen
  *
  * @param scope The coroutine scope the suspend functions run inside
- * @param lotteryRepo The repository to pull relevant lottery data from
- * @param campsiteRepo The repository to pull relevant campsite data from
- * @param reservationRepo The repository to pull relevant reservation data from
- * @param User The User making the reservation
  *
  * @property currentStage The current stage of the reservation process
  * @property availableCampsites A list of campsites that can be reserved

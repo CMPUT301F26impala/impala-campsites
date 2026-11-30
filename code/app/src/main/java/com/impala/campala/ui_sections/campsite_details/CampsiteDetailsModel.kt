@@ -175,6 +175,8 @@ class CampsiteDetailsModel(
      * Creates a new QR Code with the campsite ID which will link to the details page
      */
     fun generateQrCode() {
+        // I used the QRCode-Kotlin  library
+        // Github: https://github.com/g0dkar/qrcode-kotlin
         qrCode = QRCode.ofSquares().build("campala://${campsite!!.id}")
         notifyObservers(this)
     }
